@@ -120,7 +120,8 @@ float InterpolateProfileScan(FmiParameterName theId,
                              float theTarget,
                              float theMaxDiff)
 {
-  if (scan.lastX != kFloatMissing && scan.currentX != kFloatMissing &&
+  // Jos kohdetta ei ohitettu, se on luotauksen yläpuolella eikä voida interpoloida
+  if (scan.beyondTarget && scan.lastX != kFloatMissing && scan.currentX != kFloatMissing &&
       scan.lastValue != kFloatMissing && scan.currentValue != kFloatMissing)
   {  // interpoloidaan arvo kun löytyi kaikki arvot
     if (theId == kFmiWindVectorMS)

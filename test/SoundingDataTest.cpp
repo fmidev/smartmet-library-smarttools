@@ -29,6 +29,41 @@ NFmiSoundingData short_sounding()
 }
 }  // namespace
 
+BOOST_AUTO_TEST_CASE(value_at_pressure)
+{
+  auto sounding = short_sounding();
+  // Exact levels and interpolation between them
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 1000), 10);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 700), -8);
+  const float t = sounding.GetValueAtPressure(kFmiTemperature, 900);
+  BOOST_CHECK(t > 0 && t < 5);
+  // Outside the sounding the nearest level is used only if it is closer than 10 hPa
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 1005), 10);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 1050), kFloatMissing);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 695), -8);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 500), kFloatMissing);
+}
+
+BOOST_AUTO_TEST_CASE(value_at_height)
+{
+  auto sounding = short_sounding();
+  BOOST_CHECK_EQUAL(sounding.GetValueAtHeightHardWay(kFmiWindSpeedMS, 1450), 7);
+  const float ws = sounding.GetValueAtHeightHardWay(kFmiWindSpeedMS, 2000);
+  BOOST_CHECK(ws > 7 && ws < 8);
+  // Outside the sounding the nearest level is used only if it is closer than 50 m
+  BOOST_CHECK_EQUAL(sounding.GetValueAtHeightHardWay(kFmiWindSpeedMS, 70), 5);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtHeightHardWay(kFmiWindSpeedMS, 0), kFloatMissing);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtHeightHardWay(kFmiWindSpeedMS, 3030), 8);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtHeightHardWay(kFmiWindSpeedMS, 6000), kFloatMissing);
+}
+
+BOOST_AUTO_TEST_CASE(indices_needing_500_hPa)
+{
+  // The sounding ends at 700 hPa: an index using the 500 hPa temperature is missing
+  auto sounding = short_sounding();
+  BOOST_CHECK_EQUAL(sounding.CalcVTOTIndex(), kFloatMissing);
+}
+
 BOOST_AUTO_TEST_CASE(gdi_needs_all_temperatures)
 {
   const std::vector<FmiParameterName> params{
