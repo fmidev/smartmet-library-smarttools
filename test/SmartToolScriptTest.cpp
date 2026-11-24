@@ -178,3 +178,11 @@ BOOST_AUTO_TEST_CASE(long_tokens)
   });
   BOOST_CHECK_EQUAL(bad, 0);
 }
+
+BOOST_AUTO_TEST_CASE(old_style_function_without_closing_parenthesis)
+{
+  BOOST_CHECK(!run("T = MAX(T 1 2"));
+  BOOST_CHECK(!run("T = MAX(T 1 2 3 4"));
+  BOOST_CHECK(!run("T = peekxy(T 1 1"));
+  BOOST_CHECK(!run("T = RU(T 0 5"));
+}

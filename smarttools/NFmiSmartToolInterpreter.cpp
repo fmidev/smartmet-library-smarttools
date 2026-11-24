@@ -2942,13 +2942,15 @@ bool NFmiSmartToolInterpreter::IsVariableFunction(const std::string &theVariable
       break;
   }
   // ensin tutkitaan, onko kyseessä aikaintegrointi eli 5 'tokenia'
-  if (i == 4 && (tokens[0].first == string("(")) && (tokens[4].first == string(")")))
+  if (i == 4 && tokens.size() == 5 && (tokens[0].first == string("(")) &&
+      (tokens[4].first == string(")")))
   {
     if (InterpretTimeIntegrationTokens(tokens, theMaskInfo))
       return true;
   }
   // sitten tutkitaan, onko kyseessä alueintegrointi eli 7 'tokenia'
-  else if (i == 6 && (tokens[0].first == string("(")) && (tokens[6].first == string(")")))
+  else if (i == 6 && tokens.size() == 7 && (tokens[0].first == string("(")) &&
+           (tokens[6].first == string(")")))
   {
     if (InterpretAreaIntegrationTokens(tokens, theMaskInfo))
       return true;
@@ -3022,7 +3024,8 @@ bool NFmiSmartToolInterpreter::IsVariablePeekFunction(
     }
     // ensin tutkitaan, onko kyseessä peekxy eli yhteensä 5 'tokenia' peekxy(T 1 1), huom! sulut on
     // mukana tokeneissa
-    if (i == 4 && (tokens[0].first == string("(")) && (tokens[4].first == string(")")))
+    if (i == 4 && tokens.size() == 5 && (tokens[0].first == string("(")) &&
+        (tokens[4].first == string(")")))
     {
       if (tokens[1].second == VARIABLE && tokens[2].second == NUMBER && tokens[3].second == NUMBER)
       {
@@ -3816,7 +3819,8 @@ bool NFmiSmartToolInterpreter::IsVariableRampFunction(
     if (tmp == string(")"))  // etsitään lopetus sulkua
       break;
   }
-  if (i == 4 && (tokens[0].first == string("(")) && (tokens[4].first == string(")")))
+  if (i == 4 && tokens.size() == 5 && (tokens[0].first == string("(")) &&
+      (tokens[4].first == string(")")))
   {
     if (tokens[1].second == VARIABLE && tokens[2].second == NUMBER && tokens[3].second == NUMBER)
     {
