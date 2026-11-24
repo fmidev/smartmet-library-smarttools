@@ -274,3 +274,31 @@ BOOST_AUTO_TEST_CASE(comparison_after_closing_parenthesis)
     BOOST_CHECK_MESSAGE(changed > 0, script[1]);
   }
 }
+
+BOOST_AUTO_TEST_CASE(unary_plus_in_old_style_function_arguments)
+{
+  // +1 is the number 1
+  const char* scripts[][2] = {{"T = peekxy(T +1 0)", "T = peekxy(T 1 0)"},
+                              {"T = peekxy(T -1 +1)", "T = peekxy(T -1 1)"},
+                              {"T = MAX(T -1 +1)", "T = MAX(T -1 1)"}};
+  auto orig = original();
+  for (const auto& script : scripts)
+  {
+    auto result = run(script[0]);
+    auto expected = run(script[1]);
+    BOOST_REQUIRE(expected);
+    BOOST_REQUIRE(result);
+    int bad = 0;
+    int changed = 0;
+    compare(*expected, *result, kFmiTemperature, [&](float a, float b) {
+      if (a != b)
+        ++bad;
+    });
+    compare(*orig, *expected, kFmiTemperature, [&](float a, float b) {
+      if (a != b)
+        ++changed;
+    });
+    BOOST_CHECK_MESSAGE(bad == 0, script[0] << ": " << bad << " values differ");
+    BOOST_CHECK_MESSAGE(changed > 0, script[1]);
+  }
+}

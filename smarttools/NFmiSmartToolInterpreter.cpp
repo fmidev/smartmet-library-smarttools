@@ -3792,7 +3792,10 @@ std::string NFmiSmartToolInterpreter::HandlePossibleUnaryMarkers(const std::stri
     returnStr += token;  // lisätään '-'-etumerkki ja seuraava token ja katsotaan mitä syntyy
   }
   if (returnStr == string("+"))
+  {
     GetToken();  // +-merkki ohitetaan merkityksettömänä
+    returnStr = token;
+  }
   return returnStr;
 }
 
