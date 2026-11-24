@@ -302,3 +302,43 @@ BOOST_AUTO_TEST_CASE(unary_plus_in_old_style_function_arguments)
     BOOST_CHECK_MESSAGE(changed > 0, script[1]);
   }
 }
+
+BOOST_AUTO_TEST_CASE(integration_function_with_missing_limit_or_empty_range)
+{
+  // The result is missing, which leaves the data unchanged, instead of a parenthesis error
+  auto orig = original();
+  for (const char* script : {"T = maxt(MISS, 0, T)",
+                             "T = sumt(-1, MISS, T + 1)",
+                             "T = maxt(1, -1, abs(T))"})
+  {
+    auto result = run(script);
+    BOOST_CHECK_MESSAGE(result, script);
+    if (!result)
+      continue;
+    int bad = 0;
+    compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+      if (a != b)
+        ++bad;
+    });
+    BOOST_CHECK_MESSAGE(bad == 0, script);
+  }
+
+  // The normal case
+  auto result = run("T = maxt(-1, 1, T)");
+  BOOST_REQUIRE(result);
+  int changed = 0;
+  int bad = 0;
+  compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+    if (a != b)
+      ++changed;
+    if (a != kFloatMissing && b < a)
+      ++bad;
+  });
+  BOOST_CHECK_GT(changed, 0);
+  BOOST_CHECK_EQUAL(bad, 0);
+
+  // Errors in the argument list are still errors
+  BOOST_CHECK(!run("T = maxt(MISS, 0, T, 5)"));
+  BOOST_CHECK(!run("T = maxt(-1, 1, T, 5)"));
+  BOOST_CHECK(!run("T = maxt(MISS, 0, (T)"));
+}

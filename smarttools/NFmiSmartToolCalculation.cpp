@@ -1028,8 +1028,17 @@ void NFmiSmartToolCalculation::CalcThreeArgumentFunction(
       NFmiAreaMask::CommaOperator)  // näiden funktioiden argumentit erotetaan pilkuilla
     throw runtime_error(::GetDictionaryString("SmartToolCalculationErrorInvalidParamSeparation") +
                         ":\n" + GetCalculationText());
+  auto thirdArgumentIterator = itsCalcIterator;
   eval_ThreeArgumentFunction(
       result, argument1, argument2, func, integrationFunctionType, theCalculationParams);
+  if (itsCalcIterator == thirdArgumentIterator)
+  {
+    // Kolmatta argumenttia ei laskettu (puuttuva raja tai tyhjä väli): tulos on puuttuva, mutta
+    // argumentti pitää silti käydä läpi, jotta päästään lopetussulkuun
+    get_token();
+    double unusedValue = kFloatMissing;
+    eval_exp2(unusedValue, theCalculationParams);
+  }
 
   if (token->GetCalculationOperationType() !=
       NFmiAreaMask::EndParenthesis)  // MathFunctionStart:in päättää normaali lopetus sulku!
