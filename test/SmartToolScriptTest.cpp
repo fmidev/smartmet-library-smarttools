@@ -231,3 +231,12 @@ BOOST_AUTO_TEST_CASE(vertical_function_help_texts)
                         item.first << ": " << help);
   }
 }
+
+BOOST_AUTO_TEST_CASE(error_inside_if_block)
+{
+  // An error found while calculating is reported also inside a conditional block
+  BOOST_CHECK(!run("T = (T + 1"));
+  BOOST_CHECK(!run("IF(T > -1000)\n{\nT = (T + 1\n}"));
+  BOOST_CHECK(!run("IF(T > 1000)\n{\nT = 1\n}\nELSE\n{\nT = (T + 1\n}"));
+  BOOST_CHECK(!run("IF(T > (5)\n{\nT = 1\n}"));
+}

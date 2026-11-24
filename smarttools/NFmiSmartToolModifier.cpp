@@ -1096,16 +1096,16 @@ void DoPartialGridCalculationBlockInThread(
       }
     }
   }
-  catch (std::exception & /* e */)
+  catch (std::exception &e)
   {
-    //		int x = 0;
-    //		std::cerr << "Error in DoPartialGridCalculationBlockInThread: " << e.what() <<
-    // std::endl;
+    std::string lastExceptionMessageFromThreads = "Smarttool calculation error: ";
+    lastExceptionMessageFromThreads += e.what();
+    ::SetLastExceptionMessage(lastExceptionMessageFromThreads);
   }
   catch (...)
   {
-    //		int x = 0;
-    //		std::cerr << "Unknown Error in DoPartialGridCalculationBlockInThread." << std::endl;
+    std::string lastExceptionMessageFromThreads = "Unknown error in smarttool calculation";
+    ::SetLastExceptionMessage(lastExceptionMessageFromThreads);
   }
 }
 
@@ -1417,6 +1417,10 @@ void NFmiSmartToolModifier::DoMultiThreadConditionalBlockCalculations(
                                            usedBitmask,
                                            calculationPointMask));
   calcParts.join_all();  // odotetaan että threadit lopettavat
+  // Laskentasäikeissä sattunut virhe raportoidaan kuten DoMultiThreadCalculations-metodissa
+  auto possibleLastExceptionMessage = ::GetLastExceptionMessage();
+  if (!possibleLastExceptionMessage.empty())
+    throw std::runtime_error(possibleLastExceptionMessage);
 }
 
 void NFmiSmartToolModifier::DoMultiThreadConditionalBlockCalculationsForSpecialCalculations(
