@@ -1137,7 +1137,11 @@ void NFmiSmartToolInterpreter::AddSimpleCalculationToCallingAreaMask(
 void NFmiSmartToolInterpreter::ReadDelimiterToken()
 {
   // advance to next char
+  const char firstChar = *exp_ptr;
   token += *exp_ptr++;
+  // Lopetussulkuun ei liitetä mitään, muuten esim. IF(abs(T)>5) antaisi tokenin ")>"
+  if (firstChar == ')')
+    return;
   if (exp_ptr < exp_end)
   {
     if (*exp_ptr == '>' ||
@@ -1145,10 +1149,16 @@ void NFmiSmartToolInterpreter::ReadDelimiterToken()
     {
       token += *exp_ptr++;
     }
+  }
+  if (exp_ptr < exp_end)
+  {
     if (*exp_ptr == '&')  // tässä halutaan ottaa huomioon && vertailu operaattori
     {
       token += *exp_ptr++;
     }
+  }
+  if (exp_ptr < exp_end)
+  {
     if (*exp_ptr == '|')  // tässä halutaan ottaa huomioon || vertailu operaattori
     {
       token += *exp_ptr++;

@@ -240,3 +240,37 @@ BOOST_AUTO_TEST_CASE(error_inside_if_block)
   BOOST_CHECK(!run("IF(T > 1000)\n{\nT = 1\n}\nELSE\n{\nT = (T + 1\n}"));
   BOOST_CHECK(!run("IF(T > (5)\n{\nT = 1\n}"));
 }
+
+BOOST_AUTO_TEST_CASE(comparison_after_closing_parenthesis)
+{
+  // A comparison or logical operator may follow a closing parenthesis without a space
+  const char* scripts[][2] = {{"IF(abs(T)>5)", "IF(abs(T) > 5)"},
+                              {"IF((T)>=5)", "IF((T) >= 5)"},
+                              {"IF((T+1)==(T+1))", "IF((T+1) == (T+1))"},
+                              {"IF((T)<>5)", "IF((T) <> 5)"},
+                              {"IF((T>0)&&(TD>-5))", "IF((T>0) && (TD>-5))"},
+                              {"IF((T>5)||(TD>0))", "IF((T>5) || (TD>0))"}};
+  auto orig = original();
+  for (const auto& script : scripts)
+  {
+    const std::string block = "\n{\nT = 100\n}";
+    auto result = run(script[0] + block);
+    auto expected = run(script[1] + block);
+    BOOST_REQUIRE(expected);
+    BOOST_CHECK_MESSAGE(result, script[0]);
+    if (!result)
+      continue;
+    int bad = 0;
+    int changed = 0;
+    compare(*expected, *result, kFmiTemperature, [&](float a, float b) {
+      if (a != b)
+        ++bad;
+    });
+    compare(*orig, *expected, kFmiTemperature, [&](float a, float b) {
+      if (a != b)
+        ++changed;
+    });
+    BOOST_CHECK_MESSAGE(bad == 0, script[0]);
+    BOOST_CHECK_MESSAGE(changed > 0, script[1]);
+  }
+}
