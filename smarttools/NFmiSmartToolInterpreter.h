@@ -372,7 +372,6 @@ class NFmiSmartToolInterpreter
   bool IsVariableMathFunction(const std::string &theVariableText,
                               const std::shared_ptr<NFmiAreaMaskInfo>& theMaskInfo);
   void SearchUntil(std::string::iterator &theExp_ptr,
-                   char *theTempCharPtr,
                    char theSearchedCh,
                    const std::string &theErrorStr);
   static bool IsFunctionNameWithUnderScore(const std::string &theVariableText);
@@ -506,8 +505,8 @@ class NFmiSmartToolInterpreter
   // GetToken ja IsDelim otettu H. Schilbertin  C++: the Complete Refeference third ed.
   // jouduin muuttamaan niitä vähän sopimaan tähän ympäristöön.
   bool GetToken();
-  void ReadDelimiterToken(char *&temp);
-  bool ReadVariableToken(char *&temp);
+  void ReadDelimiterToken();
+  bool ReadVariableToken();
   bool IsDelim(char c);
   // Ed. funktiot käyttävät seuraavia muuttujia:
   enum types
@@ -520,7 +519,7 @@ class NFmiSmartToolInterpreter
   };
   std::string::iterator exp_ptr;  // points to the expression
   std::string::iterator exp_end;
-  char token[128]{};  // holds current token
+  std::string token;  // holds current token
   types tok_type = NOTYPE;   // holds token's type
   bool InterpretTimeIntegrationTokens(const std::vector<std::pair<std::string, types> > &tokens,
                                       std::shared_ptr<NFmiAreaMaskInfo> &theMaskInfo);

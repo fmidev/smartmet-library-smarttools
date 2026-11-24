@@ -162,3 +162,19 @@ BOOST_AUTO_TEST_CASE(syntax_error)
   BOOST_CHECK(!run("NOSUCHPARAM = 1"));
   BOOST_CHECK(!run("IF(T > 0)\nT = 1\nELSE\nT = -1\nENDIF"));
 }
+
+BOOST_AUTO_TEST_CASE(long_tokens)
+{
+  // A token may be longer than any fixed size buffer
+  BOOST_CHECK(!run("T = " + std::string(300, 'a')));
+
+  auto orig = original();
+  auto result = run("T = 1." + std::string(300, '0') + "5");
+  BOOST_REQUIRE(result);
+  int bad = 0;
+  compare(*orig, *result, kFmiTemperature, [&](float, float b) {
+    if (!close(b, 1))
+      ++bad;
+  });
+  BOOST_CHECK_EQUAL(bad, 0);
+}

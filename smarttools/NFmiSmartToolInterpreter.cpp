@@ -1134,24 +1134,24 @@ void NFmiSmartToolInterpreter::AddSimpleCalculationToCallingAreaMask(
 }
 
 // Read a delimiter token, possibly a two character comparison or logical operator
-void NFmiSmartToolInterpreter::ReadDelimiterToken(char *&temp)
+void NFmiSmartToolInterpreter::ReadDelimiterToken()
 {
   // advance to next char
-  *temp++ = *exp_ptr++;
+  token += *exp_ptr++;
   if (exp_ptr < exp_end)
   {
     if (*exp_ptr == '>' ||
         *exp_ptr == '=')  // tässä halutaan ottaa huomioon >=, <=, !=, <> ja == vertailu operaattorit
     {
-      *temp++ = *exp_ptr++;
+      token += *exp_ptr++;
     }
     if (*exp_ptr == '&')  // tässä halutaan ottaa huomioon && vertailu operaattori
     {
-      *temp++ = *exp_ptr++;
+      token += *exp_ptr++;
     }
     if (*exp_ptr == '|')  // tässä halutaan ottaa huomioon || vertailu operaattori
     {
-      *temp++ = *exp_ptr++;
+      token += *exp_ptr++;
     }
   }
 }
@@ -1164,11 +1164,11 @@ void NFmiSmartToolInterpreter::ReadDelimiterToken(char *&temp)
  */
 // ----------------------------------------------------------------------
 
-bool NFmiSmartToolInterpreter::ReadVariableToken(char *&temp)
+bool NFmiSmartToolInterpreter::ReadVariableToken()
 {
   while (!IsDelim(*exp_ptr))
   {
-    *temp++ = *exp_ptr++;
+    token += *exp_ptr++;
     if (exp_ptr == exp_end)
       break;              // at end of expression
     if (*exp_ptr == '[')  // Ollaan tultu kohtaan missa annetaan malliajo eli esim. T_HIR[-1], nyt
@@ -1177,7 +1177,7 @@ bool NFmiSmartToolInterpreter::ReadVariableToken(char *&temp)
       static const std::string modelRunMarkerError =
           "Unable to find model-run end marker ']' from given formula. If you start something "
           "with '[' marker, remember to end it too.";
-      SearchUntil(exp_ptr, temp, ']', modelRunMarkerError);
+      SearchUntil(exp_ptr, ']', modelRunMarkerError);
       return true;
     }
   }
@@ -1190,11 +1190,8 @@ bool NFmiSmartToolInterpreter::ReadVariableToken(char *&temp)
 // false.
 bool NFmiSmartToolInterpreter::GetToken()
 {
-  char* temp = nullptr;
-
   tok_type = NOTYPE;
-  temp = token;
-  *temp = '\0';
+  token.clear();
 
   if (exp_ptr == exp_end)
     return false;  // at end of expression
@@ -1208,19 +1205,19 @@ bool NFmiSmartToolInterpreter::GetToken()
   if (NFmiSmartToolInterpreter::IsBaseDelimiter(*exp_ptr))
   {
     tok_type = DELIMITER;
-    ReadDelimiterToken(temp);
+    ReadDelimiterToken();
   }
   else if (isalpha(*exp_ptr))
   {
     tok_type = VARIABLE;
-    if (ReadVariableToken(temp))
+    if (ReadVariableToken())
       return true;
   }
   else if (isdigit(*exp_ptr))
   {
     while (!IsDelim(*exp_ptr))
     {
-      *temp++ = *exp_ptr++;
+      token += *exp_ptr++;
       if (exp_ptr == exp_end)
         break;  // at end of expression
     }
@@ -1231,7 +1228,7 @@ bool NFmiSmartToolInterpreter::GetToken()
     static const std::string stringLiteralError =
         "Unable to find string liter end marker '\"' from given formula. If you start something "
         "with '\"' marker, remember to end it too.";
-    SearchUntil(exp_ptr, temp, '"', stringLiteralError);
+    SearchUntil(exp_ptr, '"', stringLiteralError);
     tok_type = STRING_LITERAL;
     return true;
   }
@@ -1243,7 +1240,6 @@ bool NFmiSmartToolInterpreter::GetToken()
         std::string(exp_ptr, exp_end));
   }
 
-  *temp = '\0';
   return true;
 }
 
@@ -1251,32 +1247,24 @@ bool NFmiSmartToolInterpreter::GetToken()
 // koko smarttool-kielen tulkintaa
 // uusiksi, joten joudun virittelemään aika pahasti tätä koodia tässä.
 // Nykyään en tekisi tulkki-koodia missään tapauksessä näin.
-// theTempCharPtr -osoittaa oikeasti token-dataosan currenttiin char:iin. Se pitää sulkea tässä
-// (asettaa 0 viimeiseen kohtaan).
-// Lisäksi tämän kutsun jälkeen ei saa lopettaa NFmiSmartToolInterpreter::GetToken -metodia
-// normaalisti, koska tuo pointteri
-// ei osoitakaan enää sinne minne oltiin edetty funktiossa, vaan sitä aiempaan tilaan. Kokeilin
-// antaa pointterin pointterin, mutta
-// sitten syntaksi meni jo niin kinkkiseksi että luovutin.
+// Luetut merkit lisätään token:iin.
 void NFmiSmartToolInterpreter::SearchUntil(std::string::iterator &theExp_ptr,
-                                          char *theTempCharPtr,
                                           char theSearchedCh,
                                           const std::string &theErrorStr)
 {
   // Pakko siirtää pointereita yksi eteen, jos esim. alku ja loppu merkki ovat samoja ja ollaan
   // vielä alkumerkin kohdalla
   if (*theExp_ptr == theSearchedCh)
-    *theTempCharPtr++ = *theExp_ptr++;
+    token += *theExp_ptr++;
 
   while (theExp_ptr != exp_end && *theExp_ptr != theSearchedCh)
   {
-    *theTempCharPtr++ = *theExp_ptr++;
+    token += *theExp_ptr++;
   }
 
   if (theExp_ptr != exp_end && *theExp_ptr == theSearchedCh)
   {
-    *theTempCharPtr++ = *theExp_ptr++;
-    *theTempCharPtr = 0;
+    token += *theExp_ptr++;
   }
   else
     throw runtime_error(::GetDictionaryString(theErrorStr.c_str()));
@@ -3200,7 +3188,7 @@ void NFmiSmartToolInterpreter::ExtractPossibleSecondaryParameterInfo(
     GetToken();
     string secondaryVariableStr = token;
     GetToken();
-    auto* commaStr = token;
+    const string& commaStr = token;
     if (commaStr == string(","))
     {
       std::shared_ptr<NFmiAreaMaskInfo> secondaryParamMaskInfo(new NFmiAreaMaskInfo());
