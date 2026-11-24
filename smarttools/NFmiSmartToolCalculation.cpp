@@ -362,7 +362,8 @@ void NFmiSmartToolCalculation::eval_exp3(double &result,
     else if (op == NFmiAreaMask::Div)
       result = (temp == 0 ? kFloatMissing : result / temp);
     else  // NFmiAreaMask::Mod:
-      result = temp == 0 ? kFloatMissing : static_cast<int>(result) % static_cast<int>(temp);
+      result = static_cast<int>(temp) == 0 ? kFloatMissing
+                                           : static_cast<int>(result) % static_cast<int>(temp);
   }
 }
 
@@ -958,7 +959,8 @@ void NFmiSmartToolCalculation::bin_eval_exp3(bool &maskresult,
     else if (op == NFmiAreaMask::Div)
       result = (temp == 0 ? kFloatMissing : result / temp);
     else  // NFmiAreaMask::Mod
-      result = temp == 0 ? kFloatMissing : static_cast<int>(result) % static_cast<int>(temp);
+      result = static_cast<int>(temp) == 0 ? kFloatMissing
+                                           : static_cast<int>(result) % static_cast<int>(temp);
   }
 }
 

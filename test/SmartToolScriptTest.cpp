@@ -186,3 +186,21 @@ BOOST_AUTO_TEST_CASE(old_style_function_without_closing_parenthesis)
   BOOST_CHECK(!run("T = peekxy(T 1 1"));
   BOOST_CHECK(!run("T = RU(T 0 5"));
 }
+
+BOOST_AUTO_TEST_CASE(modulo_by_a_fraction)
+{
+  // The modulo is calculated with integers: a divisor between -1 and 1 is zero and gives a
+  // missing value just like the divisor 0. A missing result leaves the data unchanged.
+  auto orig = original();
+  for (const char* script : {"T = T % 0", "T = T % 0.5", "IF(T % 0.5 > -1000)\n{\nT = 1\n}"})
+  {
+    auto result = run(script);
+    BOOST_REQUIRE(result);
+    int bad = 0;
+    compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+      if (a != b)
+        ++bad;
+    });
+    BOOST_CHECK_EQUAL(bad, 0);
+  }
+}
