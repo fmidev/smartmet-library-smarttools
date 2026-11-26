@@ -2633,8 +2633,23 @@ void NFmiSoundingData::Calc_U_V_helpers(double &shr_0_6_u_n,
   // HUOM! asema korkeus otetaan huomioon CalcWindBulkShearComponent-funktiossa.
   double shr_0_6_u = CalcWindBulkShearComponent(0, 6, kFmiWindUMS);
   double shr_0_6_v = CalcWindBulkShearComponent(0, 6, kFmiWindVMS);
-  shr_0_6_u_n = NFmiSoundingFunctions::Calc_shear_unit_v_vector(shr_0_6_u, shr_0_6_v);
-  shr_0_6_v_n = NFmiSoundingFunctions::Calc_shear_unit_v_vector(shr_0_6_v, shr_0_6_u);
+  if (shr_0_6_u == kFloatMissing || shr_0_6_v == kFloatMissing)
+  {
+    // Ilman shearia myrskyn liikettä ei voi laskea
+    shr_0_6_u_n = kFloatMissing;
+    shr_0_6_v_n = kFloatMissing;
+  }
+  else if (shr_0_6_u == 0 && shr_0_6_v == 0)
+  {
+    // Ei shearia: yksikkövektoria ei ole (0/0), myrsky liikkuu keskituulen mukana
+    shr_0_6_u_n = 0;
+    shr_0_6_v_n = 0;
+  }
+  else
+  {
+    shr_0_6_u_n = NFmiSoundingFunctions::Calc_shear_unit_v_vector(shr_0_6_u, shr_0_6_v);
+    shr_0_6_v_n = NFmiSoundingFunctions::Calc_shear_unit_v_vector(shr_0_6_v, shr_0_6_u);
+  }
 
   // HUOM! Pitää ottaa huomioon aseman korkeus kun tehdään laskuja!!!!
   double h1 = 0 + ZeroHeight();     // 0 m + aseman korkeus
@@ -2651,6 +2666,13 @@ void NFmiSoundingData::Calc_U_and_V_IDs_left(double &u_ID, double &v_ID)
   double u0_6 = 0;
   double v0_6 = 0;
   Calc_U_V_helpers(shr_0_6_u_n, shr_0_6_v_n, u0_6, v0_6);
+  if (shr_0_6_u_n == kFloatMissing || shr_0_6_v_n == kFloatMissing || u0_6 == kFloatMissing ||
+      v0_6 == kFloatMissing)
+  {
+    u_ID = kFloatMissing;
+    v_ID = kFloatMissing;
+    return;
+  }
 
   u_ID = NFmiSoundingFunctions::CalcU_ID_left(u0_6, shr_0_6_v_n);
   v_ID = NFmiSoundingFunctions::CalcV_ID_left(v0_6, shr_0_6_u_n);
@@ -2665,6 +2687,13 @@ void NFmiSoundingData::Calc_U_and_V_IDs_right(double &u_ID, double &v_ID)
   double u0_6 = 0;
   double v0_6 = 0;
   Calc_U_V_helpers(shr_0_6_u_n, shr_0_6_v_n, u0_6, v0_6);
+  if (shr_0_6_u_n == kFloatMissing || shr_0_6_v_n == kFloatMissing || u0_6 == kFloatMissing ||
+      v0_6 == kFloatMissing)
+  {
+    u_ID = kFloatMissing;
+    v_ID = kFloatMissing;
+    return;
+  }
 
   u_ID = NFmiSoundingFunctions::CalcU_ID_right(u0_6, shr_0_6_v_n);
   v_ID = NFmiSoundingFunctions::CalcV_ID_right(v0_6, shr_0_6_u_n);
@@ -2734,6 +2763,8 @@ double NFmiSoundingData::CalcSRHIndex(double startH, double endH)
     double u_ID = kFloatMissing;
     double v_ID = kFloatMissing;
     Calc_U_and_V_IDs_right(u_ID, v_ID);
+    if (u_ID == kFloatMissing || v_ID == kFloatMissing)
+      return kFloatMissing;
     double SRH = 0;
     double lastU = kFloatMissing;
     double lastV = kFloatMissing;

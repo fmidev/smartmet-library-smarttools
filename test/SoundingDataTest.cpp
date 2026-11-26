@@ -6,6 +6,7 @@
 #include <newbase/NFmiLocation.h>
 #include <newbase/NFmiMetTime.h>
 #include <newbase/NFmiParameterName.h>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -81,4 +82,64 @@ BOOST_AUTO_TEST_CASE(gdi_needs_all_temperatures)
       sounding.FillSoundingData(params, lower + "nan 500 5800 30", time, location, nullptr));
   BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiHumidity, 500), 30);
   BOOST_CHECK_EQUAL(sounding.CalcGDI(), kFloatMissing);
+}
+
+namespace
+{
+// T, Td, P, height, wind speed and direction on nine levels from the ground to 7 km. The wind
+// turns and strengthens with height unless a constant wind is asked for, and can be left out
+// above the given height.
+NFmiSoundingData wind_sounding(bool constantWind, double windTopHeight)
+{
+  const double z[] = {0, 500, 1000, 2000, 3000, 4000, 5000, 6000, 7000};
+  const double p[] = {1000, 940, 890, 790, 700, 620, 540, 470, 410};
+  std::string values;
+  for (int i = 0; i < 9; i++)
+  {
+    std::string ws = constantWind ? "10" : std::to_string(5 + 3 * i);
+    std::string wd = constantWind ? "270" : std::to_string(180 + 10 * i);
+    if (z[i] > windTopHeight)
+      ws = wd = "nan";
+    values += std::to_string(15 - 6 * z[i] / 1000) + " " + std::to_string(10 - 7 * z[i] / 1000) +
+              " " + std::to_string(p[i]) + " " + std::to_string(z[i]) + " " + ws + " " + wd + " ";
+  }
+  NFmiSoundingData sounding;
+  const std::vector<FmiParameterName> params{kFmiTemperature,
+                                             kFmiDewPoint,
+                                             kFmiPressure,
+                                             kFmiGeomHeight,
+                                             kFmiWindSpeedMS,
+                                             kFmiWindDirection};
+  BOOST_REQUIRE(sounding.FillSoundingData(
+      params, values, NFmiMetTime(2020, 1, 1, 12, 0, 0), NFmiLocation(25, 60), nullptr));
+  return sounding;
+}
+}  // namespace
+
+BOOST_AUTO_TEST_CASE(storm_relative_helicity)
+{
+  // A veering wind gives positive helicity
+  auto veering = wind_sounding(false, 10000);
+  const double srh = veering.CalcSRHIndex(0, 3);
+  BOOST_CHECK(srh > 100 && srh < 200);
+
+  // No shear: the storm moves with the mean wind and the helicity is zero, not NaN
+  auto constant = wind_sounding(true, 10000);
+  double u = kFloatMissing;
+  double v = kFloatMissing;
+  constant.Calc_U_and_V_IDs_right(u, v);
+  BOOST_CHECK_SMALL(u - 10, 1e-3);
+  BOOST_CHECK_SMALL(v, 1e-3);
+  BOOST_CHECK_EQUAL(constant.CalcSRHIndex(0, 3), 0);
+
+  // No wind at 6 km: the 0-6 km shear and so the storm motion are unknown
+  auto low = wind_sounding(false, 5000);
+  BOOST_CHECK_EQUAL(low.CalcBulkShearIndex(0, 6, kFmiWindUMS), kFloatMissing);
+  low.Calc_U_and_V_IDs_right(u, v);
+  BOOST_CHECK_EQUAL(u, kFloatMissing);
+  BOOST_CHECK_EQUAL(v, kFloatMissing);
+  low.Calc_U_and_V_IDs_left(u, v);
+  BOOST_CHECK_EQUAL(u, kFloatMissing);
+  BOOST_CHECK_EQUAL(v, kFloatMissing);
+  BOOST_CHECK_EQUAL(low.CalcSRHIndex(0, 3), kFloatMissing);
 }
