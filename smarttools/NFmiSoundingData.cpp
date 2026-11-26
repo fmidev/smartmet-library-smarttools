@@ -3184,7 +3184,8 @@ bool NFmiSoundingData::FillSoundingData(
     const std::shared_ptr<NFmiFastQueryInfo> &theGroundDataInfo)
 {
   ClearDatas();
-  if (!theServerDataAsciiFormat.empty())
+  // Ilman parametreja arvoja ei voi sijoittaa mihinkään (ja modulus alla jakaisi nollalla)
+  if (!theServerDataAsciiFormat.empty() && !parametersInServerData.empty())
   {
     fMovingSounding = false;
     fObservationData = false;
@@ -3581,6 +3582,9 @@ void NFmiSoundingData::ReverseAllData()
 void NFmiSoundingData::MakeFillDataPostChecksForServerData(
     const std::shared_ptr<NFmiFastQueryInfo> &theGroundDataInfo)
 {
+  // Pyytämättömät parametrit ja kesken jäänyt viimeinen leveli täytetään puuttuvalla ennen kuin
+  // vektoreita indeksoidaan painevektorin koon mukaan (InitZeroHeight, pintadatan lisäys)
+  ::FillAllDataContainersWithMissingValuesIfNeeded(itsParamDataVector);
   try
   {
     FillMissingServerData();

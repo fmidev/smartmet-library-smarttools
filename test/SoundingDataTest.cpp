@@ -143,3 +143,34 @@ BOOST_AUTO_TEST_CASE(storm_relative_helicity)
   BOOST_CHECK_EQUAL(v, kFloatMissing);
   BOOST_CHECK_EQUAL(low.CalcSRHIndex(0, 3), kFloatMissing);
 }
+
+BOOST_AUTO_TEST_CASE(server_data_without_height_and_wind)
+{
+  const NFmiMetTime time(2020, 1, 1, 12, 0, 0);
+  const NFmiLocation location(25, 60);
+
+  // Only temperature and pressure: there is no height to find the ground level from
+  auto sounding = short_sounding();
+  BOOST_CHECK_EQUAL(sounding.ZeroHeightIndex(), 0);
+  BOOST_CHECK_EQUAL(sounding.ZeroHeight(), 100);
+  BOOST_REQUIRE(sounding.FillSoundingData(
+      {kFmiTemperature, kFmiPressure}, "5 1000 3 900", time, location, nullptr));
+  BOOST_CHECK_EQUAL(sounding.ZeroHeightIndex(), -1);
+  BOOST_CHECK_EQUAL(sounding.ZeroHeight(), 0);
+  BOOST_CHECK_EQUAL(sounding.GetValueAtPressure(kFmiTemperature, 900), 3);
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiGeomHeight).size(), 2U);
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiGeomHeight)[0], kFloatMissing);
+
+  // A reply cut in the middle of a level: the rest of the level is missing
+  const std::vector<FmiParameterName> params{
+      kFmiTemperature, kFmiPressure, kFmiGeomHeight, kFmiWindSpeedMS};
+  BOOST_REQUIRE(sounding.FillSoundingData(
+      params, "10 1000 100 5  5 925 760 6  0 850", time, location, nullptr));
+  BOOST_CHECK_EQUAL(sounding.ZeroHeightIndex(), 0);
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiPressure).size(), 3U);
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiGeomHeight)[2], kFloatMissing);
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiWindSpeedMS)[2], kFloatMissing);
+
+  // Values but no parameters: nothing can be filled
+  BOOST_CHECK(!sounding.FillSoundingData({}, "5 1000 3 900", time, location, nullptr));
+}
