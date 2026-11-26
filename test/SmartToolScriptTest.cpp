@@ -378,3 +378,12 @@ BOOST_AUTO_TEST_CASE(malformed_number)
   });
   BOOST_CHECK_EQUAL(bad, 0);
 }
+
+BOOST_AUTO_TEST_CASE(variable_with_extra_underscore_parts)
+{
+  // Only the parameter, level and producer parts were looked at: T_ec_850_xyz was read as T_ec_850
+  NFmiSmartToolInterpreter interpreter(nullptr);
+  BOOST_CHECK_NO_THROW(interpreter.Interpret("T = T_ec_850"));
+  BOOST_CHECK_THROW(interpreter.Interpret("T = T_ec_850_xyz"), std::exception);
+  BOOST_CHECK_THROW(interpreter.Interpret("T = T_ec_850_ec"), std::exception);
+}

@@ -2411,6 +2411,11 @@ void NFmiSmartToolInterpreter::CheckVariableString(const std::string &theVariabl
       throw runtime_error(::GetDictionaryString("SmartToolErrorVariableNoLevelOrProducer") + ":\n" +
                           theVariableText);
   }
+
+  // Only the parameter, level and producer parts exist, do not ignore anything after them
+  if (variableParts.size() > 3)
+    throw runtime_error(::GetDictionaryString("SmartToolErrorVariableWithUndescore") + ":\n" +
+                        theVariableText);
 }
 
 namespace
