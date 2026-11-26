@@ -858,16 +858,20 @@ bool NFmiSmartToolInterpreter::InterpretMasks(
   exp_end = maskText.end();
 
   string tmp;
+  bool hasComparison = false;
   for (; GetToken();)
   {
     tmp = token;  // luetaan muuttuja/vakio/funktio tai mikä lie
     std::shared_ptr<NFmiAreaMaskInfo> maskInfo(new NFmiAreaMaskInfo(theMaskSectionText));
     InterpretToken(tmp, maskInfo);
+    if (maskInfo->GetOperationType() == NFmiAreaMask::Comparison)
+      hasComparison = true;
     theAreaMaskSectionInfo->Add(maskInfo);
   }
 
-  // minimissään erilaisia lasku elementtejä pitää olla vahintäin 3 (esim. T > 15)
-  if (theAreaMaskSectionInfo->GetAreaMaskInfoVector().size() >= 3)
+  // minimissään erilaisia lasku elementtejä pitää olla vahintäin 3 (esim. T > 15), ja ilman
+  // yhtään vertailua ehto olisi aina tosi
+  if (hasComparison && theAreaMaskSectionInfo->GetAreaMaskInfoVector().size() >= 3)
     return true;
   throw runtime_error(::GetDictionaryString("SmartToolErrorConditionalWasNotComplete") + ":\n" +
                       theMaskSectionText);

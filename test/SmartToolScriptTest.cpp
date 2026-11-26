@@ -342,3 +342,22 @@ BOOST_AUTO_TEST_CASE(integration_function_with_missing_limit_or_empty_range)
   BOOST_CHECK(!run("T = maxt(-1, 1, T, 5)"));
   BOOST_CHECK(!run("T = maxt(MISS, 0, (T)"));
 }
+
+BOOST_AUTO_TEST_CASE(condition_needs_a_comparison)
+{
+  // A condition without any comparison used to be true everywhere
+  BOOST_CHECK(!run("IF(T + 1)\n{\nT = 0\n}"));
+  BOOST_CHECK(!run("IF((T))\n{\nT = 0\n}"));
+  BOOST_CHECK(!run("IF(T > 1000)\n{\nT = 0\n}\nELSEIF(T - 1000)\n{\nT = 1\n}"));
+
+  // A calculation may be compared as before
+  auto orig = original();
+  auto result = run("IF((T + 1) > 1)\n{\nT = 100\n}");
+  BOOST_REQUIRE(result);
+  int bad = 0;
+  compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+    if (a != kFloatMissing && b != (a > 0 ? 100 : a))
+      ++bad;
+  });
+  BOOST_CHECK_EQUAL(bad, 0);
+}
