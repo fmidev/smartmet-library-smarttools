@@ -253,3 +253,19 @@ BOOST_AUTO_TEST_CASE(moist_adiabat_temperature_resolution)
     }
   BOOST_CHECK_LE(maxerror, 120 / std::pow(2.0, 12) + 1e-6);
 }
+
+BOOST_AUTO_TEST_CASE(cape_between_temperatures_with_missing_parcel_temperature)
+{
+  // A very cold and dry parcel starting at 500 hPa: the lifted parcel temperature at 131 hPa
+  // cannot be calculated (missing), and 32700 was taken as warmer than the environment
+  const std::vector<FmiParameterName> params{
+      kFmiTemperature, kFmiDewPoint, kFmiPressure, kFmiGeomHeight};
+  const std::string values = "-60 -98.5 500 5500  -62 -99 400 7000  -64 -99 200 11500  "
+                             "-65 -99 131 14000  -66 -99 100 16000";
+  NFmiSoundingData sounding;
+  BOOST_REQUIRE(sounding.FillSoundingData(
+      params, values, NFmiMetTime(2020, 1, 1, 12, 0, 0), NFmiLocation(25, 60), nullptr));
+  BOOST_REQUIRE_EQUAL(sounding.CalcTOfLiftedAirParcel(-60, -98.5, 500, 131), kFloatMissing);
+  const double cape = sounding.CalcCAPE_TT_Index(kLCLCalcSurface, -10, -80);
+  BOOST_CHECK_MESSAGE(cape >= 0 && cape < 1000, "CAPE " << cape);
+}

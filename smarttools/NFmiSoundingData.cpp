@@ -2443,7 +2443,8 @@ double NFmiSoundingData::CalcCAPE_TT_Index(FmiLCLCalcType theLCLCalcType, double
           double TofLiftedParcer = CalcTOfLiftedAirParcel(T, Td, P, pValues[i]);
 
           // integrate here if T parcel is greater than T environment
-          if (TofLiftedParcer > tValues[i] && currentZ != kFloatMissing && lastZ != kFloatMissing)
+          if (TofLiftedParcer > tValues[i] && currentZ != kFloatMissing && lastZ != kFloatMissing &&
+              TofLiftedParcer != kFloatMissing)
           {
             Tparcel = TofLiftedParcer + TK;
             Tenvi = tValues[i] + TK;
