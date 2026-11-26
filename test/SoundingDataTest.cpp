@@ -206,3 +206,23 @@ BOOST_AUTO_TEST_CASE(lifted_parcel_cache_is_cleared)
   // 20000 cached values would take about 2 MB
   BOOST_CHECK_LT(after, before + 100000);
 }
+
+BOOST_AUTO_TEST_CASE(cut_empty_data_keeps_the_highest_valid_level)
+{
+  const std::vector<FmiParameterName> params{
+      kFmiTemperature, kFmiPressure, kFmiGeomHeight, kFmiWindSpeedMS};
+  const std::string values =
+      "10 1000 100 5  5 925 760 6  0 850 1450 7  -8 700 3000 8  32700 32700 32700 32700";
+  NFmiSoundingData sounding;
+  BOOST_REQUIRE(sounding.FillSoundingData(
+      params, values, NFmiMetTime(2020, 1, 1, 12, 0, 0), NFmiLocation(25, 60), nullptr));
+  BOOST_REQUIRE_EQUAL(sounding.GetParamData(kFmiTemperature).size(), 5U);
+  sounding.CutEmptyData();
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiTemperature).size(), 4U);
+  BOOST_CHECK_EQUAL(sounding.GetParamData(kFmiTemperature).back(), -8);
+
+  // Nothing is cut when the highest level has data
+  auto full = short_sounding();
+  full.CutEmptyData();
+  BOOST_CHECK_EQUAL(full.GetParamData(kFmiTemperature).size(), 4U);
+}

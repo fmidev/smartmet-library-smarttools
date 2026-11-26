@@ -1034,14 +1034,14 @@ void NFmiSoundingData::CutEmptyData()
   {
     unsigned int currentIndex = GetHighestNonMissingValueLevelIndex(itsSoundingParameter);
     greatestNonMissingLevelIndex = std::max(currentIndex, greatestNonMissingLevelIndex);
-    if (greatestNonMissingLevelIndex >= maxLevelIndex)
+    if (greatestNonMissingLevelIndex + 1 >= maxLevelIndex)
       return;  // ei tarvitse leikata, kun dataa löytyy korkeimmaltakin leveliltä
   }
 
   // tässä pitää käydä läpi kaikki data vektorit!!!! Oikeasti nämä datavektori pitäisi laittaa omaan
   // vektoriin että sitä voitaisiin iteroida oikein!
   for (auto &paramValues : itsParamDataVector)
-    paramValues.resize(greatestNonMissingLevelIndex);
+    paramValues.resize(greatestNonMissingLevelIndex + 1);
 }
 
 // Tälle anntaan asema dataa ja ei tehdä minkäänlaisia interpolointeja.
