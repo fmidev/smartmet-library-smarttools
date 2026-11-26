@@ -361,3 +361,20 @@ BOOST_AUTO_TEST_CASE(condition_needs_a_comparison)
   });
   BOOST_CHECK_EQUAL(bad, 0);
 }
+
+BOOST_AUTO_TEST_CASE(malformed_number)
+{
+  // 1.2.3 used to be read silently as 1.2
+  BOOST_CHECK(!run("T = 1.2.3"));
+  BOOST_CHECK(!run("T = 1..2"));
+
+  auto orig = original();
+  auto result = run("T = 1.");
+  BOOST_REQUIRE(result);
+  int bad = 0;
+  compare(*orig, *result, kFmiTemperature, [&](float, float b) {
+    if (b != 1)
+      ++bad;
+  });
+  BOOST_CHECK_EQUAL(bad, 0);
+}

@@ -35,6 +35,7 @@
 #include <newbase/NFmiValueString.h>
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <functional>
@@ -2818,6 +2819,16 @@ bool NFmiSmartToolInterpreter::IsVariableConstantValue(
   NFmiValueString valueString(theVariableText);
   if (valueString.IsNumeric())
   {
+    // IsNumeric accepts any mix of digits, '.', '+' and '-', and the conversion reads only the
+    // leading number: refuse texts like 1.2.3 instead of reading them as 1.2
+    const char *start = theVariableText.c_str();
+    char *end = nullptr;
+    std::strtod(start, &end);
+    while (end != start && *end != '\0' && std::isspace(static_cast<unsigned char>(*end)))
+      ++end;
+    if (end != start && *end != '\0')
+      throw runtime_error(::GetDictionaryString("Error with variable text") + ": " +
+                          theVariableText);
     auto value = static_cast<double>(valueString);
     theMaskInfo->SetOperationType(NFmiAreaMask::Constant);
     NFmiCalculationCondition calcCond(kFmiMaskEqual, value);
