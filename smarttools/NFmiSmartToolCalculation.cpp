@@ -379,13 +379,13 @@ void NFmiSmartToolCalculation::eval_exp4(double &result,
   {
     get_token();
     eval_exp4(temp, theCalculationParams);
-    if (temp == 0.0)
+    if (result == kFloatMissing || temp == kFloatMissing)
+      result = kFloatMissing;
+    else if (temp == 0.0)
     {
       result = 1.0;
       return;
     }
-    if (result == kFloatMissing || temp == kFloatMissing)
-      result = kFloatMissing;
     else
       result = pow(result, temp);
   }
@@ -978,13 +978,13 @@ void NFmiSmartToolCalculation::bin_eval_exp4(bool &maskresult,
   {
     get_token();
     bin_eval_exp4(maskresult, temp, theCalculationParams);
-    if (temp == 0.0)
+    if (result == kFloatMissing || temp == kFloatMissing)
+      result = kFloatMissing;
+    else if (temp == 0.0)
     {
       result = 1.0;
       return;
     }
-    if (result == kFloatMissing || temp == kFloatMissing)
-      result = kFloatMissing;
     else
       result = pow(result, temp);
   }

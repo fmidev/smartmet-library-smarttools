@@ -387,3 +387,30 @@ BOOST_AUTO_TEST_CASE(variable_with_extra_underscore_parts)
   BOOST_CHECK_THROW(interpreter.Interpret("T = T_ec_850_xyz"), std::exception);
   BOOST_CHECK_THROW(interpreter.Interpret("T = T_ec_850_ec"), std::exception);
 }
+
+BOOST_AUTO_TEST_CASE(missing_to_the_power_of_zero)
+{
+  // MISS ^ 0 used to be 1 because the zero exponent was tested before the missing value
+  auto orig = original();
+  auto result = run("T = MISS ^ 0\nIF((MISS ^ 0) < 2)\n{\nTD = 100\n}");
+  BOOST_REQUIRE(result);
+  int bad = 0;
+  compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+    if (a != b)
+      ++bad;
+  });
+  compare(*orig, *result, kFmiDewPoint, [&](float a, float b) {
+    if (a != b)
+      ++bad;
+  });
+  BOOST_CHECK_EQUAL(bad, 0);
+
+  // Anything else to the power of zero is still 1
+  result = run("T = T ^ 0");
+  BOOST_REQUIRE(result);
+  compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+    if (a != kFloatMissing && b != 1)
+      ++bad;
+  });
+  BOOST_CHECK_EQUAL(bad, 0);
+}
