@@ -204,3 +204,15 @@ BOOST_AUTO_TEST_CASE(modulo_by_a_fraction)
     BOOST_CHECK_EQUAL(bad, 0);
   }
 }
+
+BOOST_AUTO_TEST_CASE(vertical_function_help_texts)
+{
+  // The syntax shown for a function must name the function itself
+  NFmiSmartToolInterpreter interpreter(nullptr);
+  for (const auto& item : NFmiSmartToolInterpreter::GetTokenVertFunctions())
+  {
+    const std::string& help = item.second.get<3>();
+    BOOST_CHECK_MESSAGE(help.compare(0, item.first.size() + 1, item.first + "(") == 0,
+                        item.first << ": " << help);
+  }
+}
