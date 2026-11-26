@@ -31,6 +31,10 @@ double CalcDP(double T, double RH)
   const double c = 237.3F;
   //	double x = (log(RH/100.) + b * (T / (T + c))) / b;
 
+  // Slightly supersaturated levels get the dew point of 100 % (the table ends at 100 %)
+  if (RH != kFloatMissing && RH > 100)
+    RH = 100;
+
   int logIndex = static_cast<int>(round(RH * 10));
   if (T != kFloatMissing && RH != kFloatMissing && logIndex > 0 &&
       logIndex < arraySize)  // logIndex pitää olla > 0 koska 0-kohdassa on not a number!

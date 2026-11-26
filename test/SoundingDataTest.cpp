@@ -292,3 +292,13 @@ BOOST_AUTO_TEST_CASE(wind_components_use_the_whole_direction)
     BOOST_CHECK_SMALL(v[i] + 10 * std::cos(rad), 1e-4);
   }
 }
+
+BOOST_AUTO_TEST_CASE(dew_point_of_supersaturated_air)
+{
+  // RH above 100.05 % gave a missing dew point (log table index out of range): slightly
+  // supersaturated levels get the dew point of 100 %, which is the temperature
+  BOOST_CHECK_CLOSE(NFmiSoundingFunctions::CalcDP(5, 100), 5, 1e-3);
+  BOOST_CHECK_CLOSE(NFmiSoundingFunctions::CalcDP(5, 100.4), 5, 1e-3);
+  BOOST_CHECK_CLOSE(NFmiSoundingFunctions::CalcDP(-10, 103), -10, 1e-3);
+  BOOST_CHECK_EQUAL(NFmiSoundingFunctions::CalcDP(5, kFloatMissing), kFloatMissing);
+}
