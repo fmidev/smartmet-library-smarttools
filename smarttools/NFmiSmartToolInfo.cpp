@@ -199,10 +199,13 @@ bool NFmiSmartToolInfo::RemoveScript(const std::string &theScriptName)
 void NFmiSmartToolInfo::LoadDirectory(const std::string &newValue, bool fSaveSettings)
 {
   itsLoadDirectory = newValue;
-  if (itsLoadDirectory[itsLoadDirectory.size() - 1] == '/')
-    itsLoadDirectory[itsLoadDirectory.size() - 1] = '\\';
-  else if (itsLoadDirectory[itsLoadDirectory.size() - 1] != '\\')
-    itsLoadDirectory += "\\";
+  if (!itsLoadDirectory.empty())
+  {
+    if (itsLoadDirectory.back() == '/')
+      itsLoadDirectory.back() = '\\';
+    else if (itsLoadDirectory.back() != '\\')
+      itsLoadDirectory += "\\";
+  }
   itsRootLoadDirectory = itsLoadDirectory;
   if (fSaveSettings)
     SaveSettings();
