@@ -1572,6 +1572,7 @@ void NFmiSoundingData::ClearDatas()
   fPressureDataAvailable = false;
   fHeightDataAvailable = false;
   itsLFCIndexCache.Clear();
+  itsLiftedAirParcelCache.clear();
   fMovingSounding = false;
 }
 

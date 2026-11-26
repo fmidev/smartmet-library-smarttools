@@ -7,6 +7,7 @@
 #include <newbase/NFmiMetTime.h>
 #include <newbase/NFmiParameterName.h>
 #include <cmath>
+#include <malloc.h>
 #include <memory>
 #include <string>
 #include <vector>
@@ -173,4 +174,35 @@ BOOST_AUTO_TEST_CASE(server_data_without_height_and_wind)
 
   // Values but no parameters: nothing can be filled
   BOOST_CHECK(!sounding.FillSoundingData({}, "5 1000 3 900", time, location, nullptr));
+}
+
+BOOST_AUTO_TEST_CASE(lifted_parcel_cache_is_cleared)
+{
+  // One sounding object is filled again for every grid point when sounding indices are calculated
+  // for gridded data. The lifted parcel temperatures cached for the earlier profiles must not
+  // pile up: the heap may not keep growing with the number of profiles.
+  const std::vector<FmiParameterName> params{
+      kFmiTemperature, kFmiPressure, kFmiGeomHeight, kFmiWindSpeedMS};
+  const NFmiMetTime time(2020, 1, 1, 12, 0, 0);
+  const NFmiLocation location(25, 60);
+  NFmiSoundingData sounding;
+
+  auto profiles = [&](int first, int last) {
+    for (int i = first; i < last; i++)
+    {
+      const double t = 10 + i * 0.001;
+      const std::string values =
+          std::to_string(t) + " 1000 100 5  5 925 760 6  0 850 1450 7  -8 700 3000 8";
+      BOOST_REQUIRE(sounding.FillSoundingData(params, values, time, location, nullptr));
+      for (int p = 900; p >= 500; p -= 100)
+        BOOST_REQUIRE(sounding.CalcTOfLiftedAirParcel(t, t - 5, 1000, p) != kFloatMissing);
+    }
+  };
+
+  profiles(0, 100);
+  const auto before = mallinfo2().uordblks;
+  profiles(100, 5100);
+  const auto after = mallinfo2().uordblks;
+  // 20000 cached values would take about 2 MB
+  BOOST_CHECK_LT(after, before + 100000);
 }
