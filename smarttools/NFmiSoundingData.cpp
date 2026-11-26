@@ -2910,10 +2910,18 @@ double NFmiSoundingData::CalcGDI()
   const double sigma = 1.5;  //[K^-1]  an empirical scaling constant determined ad hoc to control
                              // the weight of TWI effects on the GDI
 
-  double T950 = GetValueAtPressure(kFmiTemperature, 950) + 273.15;  // Kelvins
-  double T850 = GetValueAtPressure(kFmiTemperature, 850) + 273.15;
-  double T700 = GetValueAtPressure(kFmiTemperature, 700) + 273.15;
-  double T500 = GetValueAtPressure(kFmiTemperature, 500) + 273.15;
+  double T950 = GetValueAtPressure(kFmiTemperature, 950);
+  double T850 = GetValueAtPressure(kFmiTemperature, 850);
+  double T700 = GetValueAtPressure(kFmiTemperature, 700);
+  double T500 = GetValueAtPressure(kFmiTemperature, 500);
+  // Puuttuvuus pitää tarkistaa ennen muunnosta kelvineiksi
+  if (T950 == kFloatMissing || T850 == kFloatMissing || T700 == kFloatMissing ||
+      T500 == kFloatMissing)
+    return kFloatMissing;
+  T950 += 273.15;  // Kelvins
+  T850 += 273.15;
+  T700 += 273.15;
+  T500 += 273.15;
 
   double RH950 = GetValueAtPressure(kFmiHumidity, 950);
   double RH850 = GetValueAtPressure(kFmiHumidity, 850);
