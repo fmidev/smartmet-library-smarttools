@@ -269,3 +269,26 @@ BOOST_AUTO_TEST_CASE(cape_between_temperatures_with_missing_parcel_temperature)
   const double cape = sounding.CalcCAPE_TT_Index(kLCLCalcSurface, -10, -80);
   BOOST_CHECK_MESSAGE(cape >= 0 && cape < 1000, "CAPE " << cape);
 }
+
+BOOST_AUTO_TEST_CASE(wind_components_use_the_whole_direction)
+{
+  // The direction was truncated to whole degrees: 45.9 was turned as 45
+  const std::vector<FmiParameterName> params{
+      kFmiTemperature, kFmiPressure, kFmiGeomHeight, kFmiWindSpeedMS, kFmiWindDirection};
+  const std::string values = "10 1000 100 10 45.9  5 925 760 10 359.5  0 850 1450 10 180";
+  NFmiSoundingData sounding;
+  BOOST_REQUIRE(sounding.FillSoundingData(
+      params, values, NFmiMetTime(2020, 1, 1, 12, 0, 0), NFmiLocation(25, 60), nullptr));
+  sounding.UpdateUandVParams();
+  const auto& u = sounding.GetParamData(kFmiWindUMS);
+  const auto& v = sounding.GetParamData(kFmiWindVMS);
+  BOOST_REQUIRE_EQUAL(u.size(), 3U);
+  BOOST_REQUIRE_EQUAL(v.size(), 3U);
+  const double wd[] = {45.9, 359.5, 180};
+  for (int i = 0; i < 3; i++)
+  {
+    const double rad = wd[i] * M_PI / 180;
+    BOOST_CHECK_SMALL(u[i] + 10 * std::sin(rad), 1e-4);
+    BOOST_CHECK_SMALL(v[i] + 10 * std::cos(rad), 1e-4);
+  }
+}

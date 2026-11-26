@@ -1751,7 +1751,7 @@ float CalcU(float WS, float WD)
   float value = kFloatMissing;
   if (WS != kFloatMissing && WD != kFloatMissing)
   {
-    value = WS * sin(((static_cast<int>(180 + WD) % 360) / 360.F) *
+    value = WS * sin((std::fmod(180 + WD, 360.F) / 360.F) *
                      (2.F * static_cast<float>(kPii)));  // huom! tuulen suunta pitää ensin kääntää
                                                          // 180 astetta ja sitten muuttaa
                                                          // radiaaneiksi kulma/360 * 2*pii
@@ -1767,7 +1767,7 @@ float CalcV(float WS, float WD)
   float value = kFloatMissing;
   if (WS != kFloatMissing && WD != kFloatMissing)
   {
-    value = WS * cos(((static_cast<int>(180 + WD) % 360) / 360.F) *
+    value = WS * cos((std::fmod(180 + WD, 360.F) / 360.F) *
                      (2.F * static_cast<float>(kPii)));  // huom! tuulen suunta pitää ensin kääntää
                                                          // 180 astetta ja sitten muuttaa
                                                          // radiaaneiksi kulma/360 * 2*pii
