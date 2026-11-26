@@ -362,8 +362,9 @@ void NFmiSmartToolCalculation::eval_exp3(double &result,
     else if (op == NFmiAreaMask::Div)
       result = (temp == 0 ? kFloatMissing : result / temp);
     else  // NFmiAreaMask::Mod:
-      result = static_cast<int>(temp) == 0 ? kFloatMissing
-                                           : static_cast<int>(result) % static_cast<int>(temp);
+      // The integer modulo, calculated without casting values outside the int range to int
+      result = std::trunc(temp) == 0 ? kFloatMissing
+                                     : std::fmod(std::trunc(result), std::trunc(temp));
   }
 }
 
@@ -959,8 +960,9 @@ void NFmiSmartToolCalculation::bin_eval_exp3(bool &maskresult,
     else if (op == NFmiAreaMask::Div)
       result = (temp == 0 ? kFloatMissing : result / temp);
     else  // NFmiAreaMask::Mod
-      result = static_cast<int>(temp) == 0 ? kFloatMissing
-                                           : static_cast<int>(result) % static_cast<int>(temp);
+      // The integer modulo, calculated without casting values outside the int range to int
+      result = std::trunc(temp) == 0 ? kFloatMissing
+                                     : std::fmod(std::trunc(result), std::trunc(temp));
   }
 }
 

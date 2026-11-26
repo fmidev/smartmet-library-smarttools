@@ -205,6 +205,20 @@ BOOST_AUTO_TEST_CASE(modulo_by_a_fraction)
   }
 }
 
+BOOST_AUTO_TEST_CASE(modulo_outside_the_int_range)
+{
+  // A value outside the int range used to be cast to INT_MIN, and INT_MIN % -1 raised SIGFPE
+  auto orig = original();
+  auto result = run("T = (T - 3000000000) % -1");
+  BOOST_REQUIRE(result);
+  int bad = 0;
+  compare(*orig, *result, kFmiTemperature, [&](float a, float b) {
+    if (a != kFloatMissing && b != 0)
+      ++bad;
+  });
+  BOOST_CHECK_EQUAL(bad, 0);
+}
+
 BOOST_AUTO_TEST_CASE(vertical_function_help_texts)
 {
   // The syntax shown for a function must name the function itself
