@@ -1,6 +1,7 @@
 #define BOOST_TEST_MODULE "SoundingDataTest"
 
 #include "NFmiSoundingData.h"
+#include "NFmiSoundingFunctions.h"
 #include <boost/test/included/unit_test.hpp>
 #include <newbase/NFmiGlobals.h>
 #include <newbase/NFmiLocation.h>
@@ -225,4 +226,30 @@ BOOST_AUTO_TEST_CASE(cut_empty_data_keeps_the_highest_valid_level)
   auto full = short_sounding();
   full.CutEmptyData();
   BOOST_CHECK_EQUAL(full.GetParamData(kFmiTemperature).size(), 4U);
+}
+
+BOOST_AUTO_TEST_CASE(moist_adiabat_temperature_resolution)
+{
+  // TSA halves its step from 60 K for 12 rounds as in the original FOR I = 1,12, which leaves
+  // the result within 120 / 2^12 = 0.03 K of the temperature whose OS is the given value (it
+  // ran 11 rounds, 0.06 K)
+  double maxerror = 0;
+  for (double os = -20; os <= 40; os += 0.37)
+    for (double p = 300; p <= 1000; p += 37)
+    {
+      // OS takes Kelvins when the temperature is 100 or more and increases with the temperature
+      double lo = 133.16;
+      double hi = 373.16;
+      for (int i = 0; i < 60; i++)
+      {
+        const double mid = (lo + hi) / 2;
+        if (NFmiSoundingFunctions::OS(mid, p) < os)
+          lo = mid;
+        else
+          hi = mid;
+      }
+      const double t = NFmiSoundingFunctions::TSA(os, p) + 273.16;
+      maxerror = std::max(maxerror, std::abs(t - lo));
+    }
+  BOOST_CHECK_LE(maxerror, 120 / std::pow(2.0, 12) + 1e-6);
 }

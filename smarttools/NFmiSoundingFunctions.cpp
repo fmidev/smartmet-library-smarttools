@@ -189,7 +189,7 @@ double TSA(double OS, double P)
   double A = OS + 273.16;  // muutetaan tässä kelvineiksi
   double TQ = 253.16;
   double D = 120.;
-  for (int I = 1; I < 12; I++)
+  for (int I = 1; I <= 12; I++)
   {
     D = D / 2.;
     double X = A * ::exp(-2.6518986 * MIXR_SAT(TQ, P) / TQ) - TQ * (::pow((1000. / P), .286));
