@@ -47,13 +47,15 @@ NFmiStation2GridMask::~NFmiStation2GridMask() = default;
 NFmiStation2GridMask::NFmiStation2GridMask(const NFmiStation2GridMask& theOther)
     : NFmiInfoAreaMask(theOther),
       itsGriddedStationData(theOther.itsGriddedStationData),
-
+      // osoittaa jaettuun cacheen, kuuluu yhteen itsLastCalculatedTime:n kanssa
+      itsCurrentGriddedStationData(theOther.itsCurrentGriddedStationData),
       itsLastCalculatedTime(theOther.itsLastCalculatedTime),
       itsAreaPtr(theOther.itsAreaPtr.get() ? theOther.itsAreaPtr.get()->Clone() : nullptr),
       itsGriddingHelper(theOther.itsGriddingHelper),
       itsStation2GridSize(theOther.itsStation2GridSize),
       itsObservationRadiusInKm(theOther.itsObservationRadiusInKm),
-      itsCacheMutex(theOther.itsCacheMutex)
+      itsCacheMutex(theOther.itsCacheMutex),
+      fUseCalculationPoints(theOther.fUseCalculationPoints)
 {
 }
 
