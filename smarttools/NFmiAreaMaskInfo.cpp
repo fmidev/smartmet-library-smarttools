@@ -58,6 +58,7 @@ NFmiAreaMaskInfo::NFmiAreaMaskInfo(const NFmiAreaMaskInfo &theOther)
       itsFunctionArgumentCount(theOther.itsFunctionArgumentCount),
       itsSoundingParameter(theOther.itsSoundingParameter),
       itsModelRunIndex(theOther.itsModelRunIndex),
+      itsSimpleConditionRule(theOther.itsSimpleConditionRule),
       itsSimpleConditionInfo(theOther.itsSimpleConditionInfo),
       itsTimeOffsetInHours(theOther.itsTimeOffsetInHours),
       itsSecondaryParam(theOther.itsSecondaryParam),

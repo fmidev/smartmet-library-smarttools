@@ -1,5 +1,6 @@
 #define BOOST_TEST_MODULE "SmartToolInfoTest"
 
+#include "NFmiAreaMaskInfo.h"
 #include "NFmiSmartToolInfo.h"
 #include <boost/test/included/unit_test.hpp>
 
@@ -21,4 +22,12 @@ BOOST_AUTO_TEST_CASE(empty_load_directory)
   info.LoadDirectory("", false);
   BOOST_CHECK_EQUAL(info.LoadDirectory(), "");
   BOOST_CHECK_EQUAL(info.RootLoadDirectory(), "");
+}
+
+BOOST_AUTO_TEST_CASE(area_mask_info_copy_keeps_simple_condition_rule)
+{
+  NFmiAreaMaskInfo info("T = 1");
+  info.SimpleConditionRule(NFmiAreaMask::SimpleConditionRule::MustHave);
+  NFmiAreaMaskInfo copy(info);
+  BOOST_CHECK(copy.SimpleConditionRule() == NFmiAreaMask::SimpleConditionRule::MustHave);
 }
