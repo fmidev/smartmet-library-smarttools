@@ -125,6 +125,9 @@ double NFmiStation2GridMask::GetFinalValueFromNearestLocation(
 double NFmiStation2GridMask::DoNearestPointCalculations(
     const NFmiCalculationParams &theCalculationParams)
 {
+  // Editorin ulkopuolella (esim. qdscript) ei ole hilausapuria, eikä siten havaintodatojakaan
+  if (itsGriddingHelper == nullptr)
+    return kFloatMissing;
   GetUsedObservationInfoVector();
   NFmiLocation calculationLocation(theCalculationParams.UsedLatlon());
   NFmiIgnoreStationsData &ignorestationdata = itsGriddingHelper->IgnoreStationsData();
@@ -517,6 +520,10 @@ NFmiMetTime NFmiLastTimeValueMask::FindLastTime()
     itsLastTimeIndex = itsInfo->TimeIndex();
     return itsInfo->Time();
   }
+
+  // Editorin ulkopuolella (esim. qdscript) ei ole hilausapuria, eikä siten havaintodatojakaan
+  if (itsGriddingHelper == nullptr)
+    return NFmiMetTime::gMissingTime;
 
   std::shared_ptr<NFmiDrawParam> drawParam(
       new NFmiDrawParam(itsDataIdent, itsLevel, 0, itsDataType));

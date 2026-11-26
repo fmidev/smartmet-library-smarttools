@@ -97,3 +97,26 @@ BOOST_AUTO_TEST_CASE(copy_keeps_the_gridding_settings)
     BOOST_CHECK(copy.IsNearestPointCalculationUsed());
   }
 }
+
+BOOST_AUTO_TEST_CASE(no_gridding_helper)
+{
+  // Outside the editor there is no gridding helper: station data gives missing values
+  NFmiQueryData griddata(gridfile, false);
+  NFmiQueryData pointdata(pointfile, false);
+  std::shared_ptr<NFmiFastQueryInfo> info(new NFmiFastQueryInfo(&pointdata));
+  info->First();
+  BOOST_REQUIRE(!info->IsGrid());
+  std::unique_ptr<NFmiArea> area(NFmiFastQueryInfo(&griddata).Area()->Clone());
+  NFmiCalculationParams params(NFmiPoint(25, 60), 4, info->Time(), 0);
+
+  // latestvalue
+  NFmiLastTimeValueMask latest(NFmiAreaMask::kInfo, NFmiInfoData::kObservations, info, 1, 0);
+  latest.SetGriddingHelpers(area.get(), nullptr, NFmiPoint(3, 3), kFloatMissing, false);
+  BOOST_CHECK_EQUAL(latest.Value(params, false), kFloatMissing);
+
+  // The nearest observation within a search radius
+  Mask nearest(info);
+  nearest.SetGriddingHelpers(area.get(), nullptr, NFmiPoint(3, 3), 20, true);
+  BOOST_REQUIRE(nearest.IsNearestPointCalculationUsed());
+  BOOST_CHECK_EQUAL(nearest.Value(params, false), kFloatMissing);
+}
