@@ -1,6 +1,7 @@
 #define BOOST_TEST_MODULE "SmartToolScriptTest"
 
 #include "NFmiSmartToolUtil.h"
+#include "NFmiSmartToolInterpreter.h"
 #include <boost/test/included/unit_test.hpp>
 #include <newbase/NFmiFastQueryInfo.h>
 #include <newbase/NFmiGlobals.h>
