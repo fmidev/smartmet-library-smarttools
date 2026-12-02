@@ -4,7 +4,7 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: smarttools library
 Name: %{SPECNAME}
-Version: 26.11.13
+Version: 26.12.2
 Release: 1%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
@@ -26,12 +26,12 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
-BuildRequires: smartmet-library-macgyver-devel >= 26.10.16
-BuildRequires: smartmet-library-newbase-devel >= 26.11.11
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-newbase-devel >= 26.12.2
 BuildRequires: smartmet-library-gis-devel >= 26.10.16
 BuildRequires: %{smartmet_boost}-devel
 BuildRequires: %{smartmet_fmt_devel}
-Requires: smartmet-library-newbase >= 26.11.11
+Requires: smartmet-library-newbase >= 26.12.2
 Requires: %{smartmet_boost}-filesystem
 Requires: %{smartmet_boost}-thread
 Requires: %{smartmet_fmt}
@@ -39,10 +39,10 @@ Provides: %{LIBNAME}
 Obsoletes: libsmartmet-smarttools < 17.1.4
 Obsoletes: libsmartmet-smarttools-debuginfo < 17.1.4
 #TestRequires: gcc-c++
-#TestRequires: smartmet-library-newbase-devel >= 26.11.11
+#TestRequires: smartmet-library-newbase-devel >= 26.12.2
 #TestRequires: %{smartmet_boost}-devel
 #TestRequires: smartmet-library-regression
-#TestRequires: smartmet-library-macgyver-devel
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
 #TestRequires: smartmet-qdtools-test-data
 #TestRequires: make
 
@@ -85,6 +85,20 @@ FMI smarttools development files
 
 
 %changelog
+* Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed a buffer overflow in the smarttool tokenizer for tokens of 128 characters or more,
+  and a read past the token list when an old style function lacks its closing parenthesis
+  (the NFmiSmartToolInterpreter class layout changed)
+- Fixed a division by zero and a crash in the % operator for divisors truncating to zero
+  and for values outside the int range
+- Fixed sounding indices: a missing temperature gives a missing Galvez-Davison index,
+  storm relative helicity for zero or missing wind shear, padding of sounding server data
+  and clearing the lifted parcel cache when a sounding is filled again
+- Fixed station data masks: a null pointer dereference without a gridding helper, and the
+  copies of NFmiStation2GridMask and NFmiAreaMaskInfo
+- Fixed the multi-threaded CalculateLocalMinMaxMatrix build, an empty load directory in
+  NFmiSmartToolInfo and the syntax help text of probcircle_notequal
+
 * Fri Nov 13 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.13-1.fmi
 - Include cleanup: headers include what they use and prefer forward declarations,
   unnecessary includes removed. No functional changes, but code using these headers may
