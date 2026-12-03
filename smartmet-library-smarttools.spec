@@ -5,7 +5,7 @@
 Summary: smarttools library
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 2%{?dist}.fmi
+Release: 3%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
 URL: https://github.com/fmidev/smartmet-library-smarttools
@@ -27,11 +27,11 @@ BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
-BuildRequires: smartmet-library-newbase-devel >= 26.12.3-2
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3-4
 BuildRequires: smartmet-library-gis-devel >= 26.12.3
 BuildRequires: %{smartmet_boost}-devel
 BuildRequires: %{smartmet_fmt_devel}
-Requires: smartmet-library-newbase >= 26.12.3-2
+Requires: smartmet-library-newbase >= 26.12.3-4
 Requires: %{smartmet_boost}-filesystem
 Requires: %{smartmet_boost}-thread
 Requires: %{smartmet_fmt}
@@ -39,7 +39,7 @@ Provides: %{LIBNAME}
 Obsoletes: libsmartmet-smarttools < 17.1.4
 Obsoletes: libsmartmet-smarttools-debuginfo < 17.1.4
 #TestRequires: gcc-c++
-#TestRequires: smartmet-library-newbase-devel >= 26.12.3-2
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3-4
 #TestRequires: %{smartmet_boost}-devel
 #TestRequires: smartmet-library-regression
 #TestRequires: smartmet-library-macgyver-devel >= 26.12.3
@@ -85,6 +85,10 @@ FMI smarttools development files
 
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-3.fmi
+- Smarttool script language fixes: errors inside IF blocks, operator gluing, unary plus, IF without a comparison, malformed numbers and variables, missing^0
+- Sounding index fixes: top level values, CutEmptyData, the moist adiabat, wind directions, supersaturated dew points
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
 - Rebuilt against newbase 26.12.3-2, whose NFmiCommentStripper (base of NFmiPreProcessor) has a new member
 
