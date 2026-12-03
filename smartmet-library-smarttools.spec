@@ -4,7 +4,7 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: smarttools library
 Name: %{SPECNAME}
-Version: 26.12.2
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
@@ -26,12 +26,12 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-buildroot-%(%{__id_u} -n)
 BuildRequires: rpm-build
 BuildRequires: gcc-c++
 BuildRequires: make
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
-BuildRequires: smartmet-library-newbase-devel >= 26.12.2
-BuildRequires: smartmet-library-gis-devel >= 26.10.16
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-gis-devel >= 26.12.3
 BuildRequires: %{smartmet_boost}-devel
 BuildRequires: %{smartmet_fmt_devel}
-Requires: smartmet-library-newbase >= 26.12.2
+Requires: smartmet-library-newbase >= 26.12.3
 Requires: %{smartmet_boost}-filesystem
 Requires: %{smartmet_boost}-thread
 Requires: %{smartmet_fmt}
@@ -39,10 +39,10 @@ Provides: %{LIBNAME}
 Obsoletes: libsmartmet-smarttools < 17.1.4
 Obsoletes: libsmartmet-smarttools-debuginfo < 17.1.4
 #TestRequires: gcc-c++
-#TestRequires: smartmet-library-newbase-devel >= 26.12.2
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3
 #TestRequires: %{smartmet_boost}-devel
 #TestRequires: smartmet-library-regression
-#TestRequires: smartmet-library-macgyver-devel >= 26.12.2
+#TestRequires: smartmet-library-macgyver-devel >= 26.12.3
 #TestRequires: smartmet-qdtools-test-data
 #TestRequires: make
 
@@ -85,6 +85,9 @@ FMI smarttools development files
 
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
 - Fixed a buffer overflow in the smarttool tokenizer for tokens of 128 characters or more,
   and a read past the token list when an old style function lacks its closing parenthesis
