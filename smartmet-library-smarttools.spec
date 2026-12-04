@@ -74,6 +74,8 @@ rm -rf $RPM_BUILD_ROOT
 Summary: FMI smarttools development files
 Provides: %{DEVELNAME}
 Requires: %{SPECNAME}
+Requires: smartmet-library-newbase-devel
+Requires: %{smartmet_boost}-devel
 Obsoletes: libsmartmet-smarttools-devel < 17.1.4
 
 %description -n %{DEVELNAME}
