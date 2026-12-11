@@ -4,8 +4,8 @@
 %define DEVELNAME %{SPECNAME}-devel
 Summary: smarttools library
 Name: %{SPECNAME}
-Version: 26.12.3
-Release: 3%{?dist}.fmi
+Version: 26.12.11
+Release: 1%{?dist}.fmi
 License: MIT
 Group: Development/Libraries
 URL: https://github.com/fmidev/smartmet-library-smarttools
@@ -87,6 +87,9 @@ FMI smarttools development files
 
 
 %changelog
+* Fri Dec 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.11-1.fmi
+- Removed redundant destructor declarations
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-3.fmi
 - Smarttool script language fixes: errors inside IF blocks, operator gluing, unary plus, IF without a comparison, malformed numbers and variables, missing^0
 - Sounding index fixes: top level values, CutEmptyData, the moist adiabat, wind directions, supersaturated dew points

@@ -27,7 +27,6 @@ class NFmiAviationStation : public NFmiStation
         itsIcaoStr(std::move(theIcaoStr))
   {
   }
-  ~NFmiAviationStation() override = default;
   const std::string &IcaoStr() const { return itsIcaoStr; }
   void IcaoStr(const std::string &newValue) { itsIcaoStr = newValue; }
   NFmiLocation* Clone() const override { return new NFmiAviationStation(*this); }

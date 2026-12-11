@@ -52,7 +52,6 @@ class NFmiCalculationDeltaZValue : public NFmiAreaMaskImpl
   }
 
   NFmiCalculationDeltaZValue();
-  ~NFmiCalculationDeltaZValue() override = default;
   NFmiCalculationDeltaZValue(const NFmiCalculationDeltaZValue &theOther);
   NFmiCalculationDeltaZValue& operator=(const NFmiCalculationDeltaZValue&) = default;
   NFmiAreaMask *Clone() const override;
@@ -73,7 +72,6 @@ class NFmiCalculationSpecialCase : public NFmiAreaMaskImpl
 {
  public:
   NFmiCalculationSpecialCase(NFmiAreaMask::CalculationOperator theValue = NotOperation);
-  ~NFmiCalculationSpecialCase() override = default;
   NFmiCalculationSpecialCase(const NFmiCalculationSpecialCase &theOther);
   NFmiCalculationSpecialCase& operator=(const NFmiCalculationSpecialCase&) = default;
   NFmiAreaMask *Clone() const override;
